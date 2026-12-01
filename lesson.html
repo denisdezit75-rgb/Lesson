@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок: Дар Нила — Древний Египет</title>
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--lapis:#0e2347;--deep:#081631;--panel:#15305f;--gold:#e0ac4a;--turq:#35c2b0;--sand:#f3e6c8;--bad:#e8695b;--ok:#4cc38a;--line:#2b4a85}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d4082,var(--deep) 60%) fixed;color:var(--sand);font:17px/1.65 'PT Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:'Philosopher',Georgia,serif;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer}
+a{color:var(--turq)}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+header{padding:34px 0 18px}
+header small{color:var(--gold);font-weight:700}
+header h1{font-size:clamp(32px,6vw,52px);margin-top:4px}
+.steps{display:flex;gap:6px;margin:18px 0 0;padding:0;list-style:none}
+.steps li{flex:1;height:8px;border-radius:4px;background:#243d70;transition:background .3s}
+.steps li.on{background:var(--gold)}.steps li.past{background:var(--turq)}
+.meta{display:flex;justify-content:space-between;color:#a9b8d8;font-size:14px;margin-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;margin:18px 0}
+.card h2{font-size:30px;margin-bottom:12px}
+.card p{margin:0 0 14px}
+.nav{display:flex;justify-content:space-between;gap:10px;padding-bottom:50px}
+.btn{background:var(--gold);color:#2a1c00;border:0;border-radius:10px;padding:12px 22px;font-weight:700;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.ghost{background:transparent;color:var(--sand);border:2px solid #4a69a8}
+.opt{display:block;width:100%;text-align:left;background:var(--lapis);color:var(--sand);border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.ok{border-color:var(--ok)!important;background:#14452f!important}
+.bad{border-color:var(--bad)!important;background:#4a1d1d!important}
+.sel{border-color:var(--gold)!important;background:#1b3a73!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs .opt{flex:1 1 120px;margin:0;text-align:center}
+.box{background:var(--lapis);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;margin-top:12px}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.pyr button{border:0;color:#1d1400;font-weight:700;padding:10px 6px;border-radius:6px;background:var(--gold)}
+.pyr button.sel{outline:3px solid var(--turq)}
+.flip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.fc{min-height:120px;border-radius:14px;border:2px solid var(--gold);background:var(--lapis);color:var(--sand);padding:12px;text-align:center}
+.fc b{font:700 24px 'Philosopher',serif;color:var(--gold);display:block}
+.tl{border-left:3px solid var(--gold);margin:6px 0 6px 8px;padding-left:20px}
+.tl div{margin-bottom:12px;position:relative}.tl div::before{content:"";position:absolute;left:-29px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--turq)}
+.tl b{color:var(--gold)}
+.goals li{margin:6px 0}
+.faces{display:flex;gap:10px;justify-content:center;font-size:40px;margin:10px 0}
+.faces button{background:var(--lapis);border:2px solid var(--line);border-radius:14px;padding:6px 14px;font-size:38px}
+textarea{width:100%;min-height:90px;background:var(--lapis);color:var(--sand);border:2px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.tag{display:inline-block;background:var(--lapis);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px;margin-right:6px;color:#cdd7ee}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <small>История Древнего мира · 5 класс · 45 минут</small>
+    <h1>Дар Нила: как жил Древний Египет</h1>
+    <ul class="steps" id="steps"></ul>
+    <div class="meta"><span id="stepname"></span><span id="timing"></span></div>
+  </header>
+  <main id="view"></main>
+  <div class="nav">
+    <button class="btn ghost" id="prev">Назад</button>
+    <button class="btn" id="next">Дальше</button>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const S=[]; let cur=0;
+
+/* ---------- 0. Цели ---------- */
+S.push({name:'Цели и план',time:'3 мин',build(v){
+  v.innerHTML=`<div class="card"><h2>Чему мы научимся</h2>
+  <ul class="goals"><li>объяснять, почему Нил определил жизнь египтян;</li>
+  <li>рассказывать, как было устроено египетское общество;</li>
+  <li>называть главных богов и объяснять, зачем делали мумии;</li>
+  <li>понимать, как учёные прочитали иероглифы.</li></ul>
+  <p style="margin-top:18px"><span class="tag">1. Старт — 3 мин</span><span class="tag">2. Нил — 7 мин</span><span class="tag">3. Общество — 7 мин</span><span class="tag">4. Боги — 8 мин</span><span class="tag">5. Письмо — 6 мин</span><span class="tag">6. Проверка — 9 мин</span><span class="tag">7. Итоги — 5 мин</span></p></div>`}});
+
+/* ---------- 1. Загадка ---------- */
+S.push({name:'Старт: загадка',time:'3 мин',build(v){
+  const c=el('div','card','<h2>Загадка</h2><p>Египет почти весь покрыт пустыней, дождей там почти не бывает. Но именно здесь возникло могучее государство. Почему?</p>');
+  const o=[['Египтяне привозили еду из других стран',0],['Каждый год река давала плодородную землю и воду',1],['В пустыне растут пшеница и ячмень',0]];
+  const fb=el('div','box');fb.hidden=true;
+  o.forEach(([t,r])=>{const b=el('button','opt',t);b.onclick=()=>{
+    [...c.querySelectorAll('.opt')].forEach(x=>x.disabled=true);b.classList.add(r?'ok':'bad');
+    fb.hidden=false;fb.innerHTML=r?'<b>Верно!</b> Греческий историк Геродот назвал Египет «даром Нила». Давайте разберёмся, как это работало.':'<b>Не совсем.</b> Правильный ответ — второй: всё дело в разливах Нила. Сейчас узнаем, как они работали.'};c.appendChild(b)});
+  c.appendChild(fb);v.appendChild(c)}});
+
+/* ---------- 2. Нил ---------- */
+S.push({name:'Нил и календарь',time:'7 мин',build(v){
+  const D=[['Ахет — разлив','Примерно с июля по ноябрь Нил выходил из берегов. Вода покрывала поля и оставляла чёрный плодородный ил. Работать в поле было нельзя, и крестьяне строили пирамиды и храмы.'],
+  ['Перет — всходы','Вода уходила. Люди пахали землю, сеяли пшеницу и ячмень. Поля нужно было орошать каналами.'],
+  ['Шему — жатва','Примерно с марта по июль: сбор урожая и сухое жаркое время. Урожай хранили в амбарах, часть отдавали в казну фараона.']];
+  const c=el('div','card','<h2>Три времени года</h2><p>Египтяне делили год не на четыре сезона, а на три — по состоянию Нила. Нажми на сезон.</p>');
+  const t=el('div','tabs'),b=el('div','box','Выбери сезон.');
+  D.forEach(([n,d],i)=>{const x=el('button','opt',n);x.onclick=()=>{[...t.children].forEach(y=>y.classList.remove('sel'));x.classList.add('sel');b.innerHTML=d};t.appendChild(x)});
+  c.append(t,b);v.appendChild(c)}});
+
+/* ---------- 3. Общество ---------- */
+S.push({name:'Кто главный?',time:'7 мин',build(v){
+  const L=[['Фараон','Верховный правитель, «живой бог». Ему принадлежала вся земля Египта.',40],
+  ['Вельможи и жрецы','Управляли областями, служили в храмах, помогали фараону.',55],
+  ['Писцы и чиновники','Умели писать и считать, собирали налоги. Профессия писца была очень почётной.',68],
+  ['Воины','Охраняли страну и ходили в походы. За службу получали землю.',78],
+  ['Ремесленники и торговцы','Делали посуду, украшения, ткани, строили дома и гробницы.',88],
+  ['Крестьяне и рабы','Самая многочисленная часть населения. Возделывали землю, платили налоги, работали на стройках.',100]];
+  const c=el('div','card','<h2>Египетская пирамида общества</h2><p>Нажми на ступень, чтобы узнать, чем занимались эти люди.</p>');
+  const p=el('div','pyr'),b=el('div','box','Выбери ступень.');
+  L.forEach(([n,d,w])=>{const x=el('button','',n);x.style.width=w+'%';x.onclick=()=>{[...p.children].forEach(y=>y.classList.remove('sel'));x.classList.add('sel');b.innerHTML='<b>'+n+'.</b> '+d};p.appendChild(x)});
+  c.append(p,b);v.appendChild(c)}});
+
+/* ---------- 4. Боги и мумии ---------- */
+S.push({name:'Боги и мумии',time:'8 мин',build(v){
+  const G=[['Ра','Бог солнца. Каждый день плыл по небу на ладье.'],['Осирис','Владыка загробного мира и судья умерших.'],['Анубис','Бог с головой шакала. Покровитель мумификации.'],['Исида','Богиня магии и материнства, жена Осириса.']];
+  const c=el('div','card','<h2>Боги Египта</h2><p>Нажми на карточку, чтобы перевернуть.</p>');
+  const g=el('div','flip');
+  G.forEach(([n,d])=>{const x=el('button','fc','<b>'+n+'</b>Нажми');let o=0;x.onclick=()=>{o=!o;x.innerHTML=o?d:'<b>'+n+'</b>Нажми'};g.appendChild(x)});
+  c.appendChild(g);
+  c.appendChild(el('h3','','<br>Зачем делали мумии?'));
+  c.appendChild(el('p','','Египтяне верили, что после смерти человек продолжает жить, но для этого сохранялось его тело. Нажимай «Дальше по шагам».'));
+  const M=['Из тела извлекали внутренние органы. Сердце оставляли на месте.','Тело засыпали природной солью — натроном — примерно на 40 дней, чтобы оно высохло.','Тело обматывали льняными бинтами и клали в саркофаг. Весь процесс занимал около 70 дней.'];
+  const l=el('div','tl'),btn=el('button','btn','Дальше по шагам');let k=0;
+  btn.onclick=()=>{if(k<M.length){l.appendChild(el('div','',`<b>Шаг ${k+1}.</b> ${M[k]}`));k++}if(k===M.length)btn.disabled=true};
+  c.append(l,btn);v.appendChild(c)}});
+
+/* ---------- 5. Иероглифы ---------- */
+S.push({name:'Тайна иероглифов',time:'6 мин',build(v){
+  v.innerHTML=`<div class="card"><h2>Как прочитали язык фараонов</h2>
+  <p>Много веков никто не мог читать египетские надписи: язык и письмо были забыты. Помог один камень.</p>
+  <div class="tl"><div><b>3000 лет до н. э.</b> появляется иероглифическое письмо</div>
+  <div><b>1799 год</b> французские солдаты находят Розеттский камень близ города Розетта</div>
+  <div><b>1822 год</b> Жан-Франсуа Шампольон объявляет, что расшифровал иероглифы</div></div>
+  <div class="box"><b>Почему камень помог?</b> На нём один текст записан тремя способами: иероглифами, скорописью и по-гречески. Греческий язык учёные знали и сравнили его с египетскими знаками.</div></div>`}});
+
+/* ---------- 6. Тест ---------- */
+S.push({name:'Проверь себя',time:'9 мин',build(v){
+  const Q=[['Какую роль играл разлив Нила?',['Приносил соль для мумий','Оставлял плодородный ил на полях','Защищал от врагов'],1],
+  ['Кто стоял на вершине египетского общества?',['Писец','Жрец','Фараон'],2],
+  ['Какой бог считался покровителем мумификации?',['Анубис','Ра','Исида'],0],
+  ['Сколько примерно длилось изготовление мумии?',['3 дня','70 дней','5 лет'],1],
+  ['Что помогло расшифровать иероглифы?',['Пирамида Хеопса','Розеттский камень','Сфинкс'],1]];
+  const c=el('div','card','<h2>Мини-тест</h2>');let pts=0,n=0;
+  const res=el('div','box');res.hidden=true;
+  Q.forEach(([q,o,a])=>{c.appendChild(el('h3','','<br>'+q));const bx=el('div');
+    o.forEach((t,i)=>{const b=el('button','opt',t);b.onclick=()=>{[...bx.children].forEach((y,j)=>{y.disabled=true;if(j===a)y.classList.add('ok')});
+      if(i===a)pts++;else b.classList.add('bad');
+      if(++n===Q.length){res.hidden=false;res.innerHTML=`<b>Результат: ${pts} из ${Q.length}.</b> ${pts>=4?'Отлично!':pts>=3?'Хорошо, но стоит повторить.':'Вернись назад и перечитай материал.'}`}};bx.appendChild(b)});c.appendChild(bx)});
+  c.appendChild(res);v.appendChild(c)}});
+
+/* ---------- 7. Итоги ---------- */
+S.push({name:'Рефлексия и домашнее задание',time:'5 мин',build(v){
+  v.innerHTML=`<div class="card"><h2>Как прошёл урок?</h2><div class="faces" id="f"></div><div class="box" id="fr">Выбери смайлик.</div>
+  <h3 style="margin-top:22px">Что было самым интересным?</h3><p style="color:#a9b8d8;margin:4px 0 8px">Ответ остаётся только на твоём устройстве.</p><textarea></textarea></div>
+  <div class="card"><h2>Домашнее задание</h2><p>Выбери одно:</p><ul class="goals"><li>нарисуй схему «Год египтянина» с тремя сезонами;</li><li>напиши рассказ от лица писца в Древнем Египте (5–7 предложений);</li><li>найди в интернете одну интересную находку из гробницы Тутанхамона.</li></ul>
+  <p style="margin-top:16px"><a href="index.html">Тренировка: коллекция интерактивных заданий →</a></p></div>`;
+  const R={'😍':'Супер! Рады, что понравилось.','🙂':'Хорошо, отличный результат.','😐':'Спасибо за честность. Что можно улучшить?','😕':'Возможно, нужно повторить сложные темы. Попробуй коллекцию заданий.'};
+  Object.keys(R).forEach(k=>{const b=el('button','',k);b.onclick=()=>$('#fr').textContent=R[k];$('#f').appendChild(b)})}});
+
+/* ---------- каркас ---------- */
+function show(i){
+  cur=i;const v=$('#view');v.innerHTML='';S[i].build(v);
+  $('#steps').innerHTML='';S.forEach((_,j)=>$('#steps').appendChild(el('li',j<i?'past':j===i?'on':'')));
+  $('#stepname').textContent=`Этап ${i+1} из ${S.length}: ${S[i].name}`;$('#timing').textContent=S[i].time;
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#prev').onclick=()=>show(cur-1);$('#next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&cur<S.length-1)show(cur+1);if(e.key==='ArrowLeft'&&cur>0)show(cur-1)});
+show(0);
+</script>
+</body>
+</html>
